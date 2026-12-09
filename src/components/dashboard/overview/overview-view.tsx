@@ -211,7 +211,8 @@ export function OverviewView({
           <div className="rounded-lg border-thin border-border bg-background p-5">
             <h3 className="font-heading text-h4 font-bold text-primary">Last 30 days</h3>
             <p className="mt-1 font-body text-small text-text-muted">
-              Gross takings per day, including VAT.
+              {/* VAT hidden for now: was "Gross takings per day, including VAT." */}
+              Gross takings per day.
             </p>
             <div className="mt-4" aria-hidden="true">
               <RevenueChart daily={revenue.daily} />

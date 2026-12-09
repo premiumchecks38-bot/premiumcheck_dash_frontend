@@ -20,7 +20,7 @@ import {
   priceText,
   readPrice,
   STANDARD_VAT_BP,
-  VAT_RATES,
+  // VAT hidden for now: VAT_RATES is used only by the hidden VAT rate select.
   parseLabelWithWas,
   formatLabelWithWas,
 } from "@/lib/catalog/price";
@@ -274,10 +274,10 @@ export function PriceOptionsEditor({
         >
           <span className="w-6 shrink-0" />
           <span className="flex-1 min-w-[200px]">Package / Option Label</span>
+          {/* VAT hidden for now: headers were "Price (£ ex VAT)", "VAT Rate", "Total inc VAT" */}
           <span className="w-24 shrink-0">Was (£)</span>
-          <span className="w-28 shrink-0">Price (£ ex VAT)</span>
-          <span className="w-24 shrink-0">VAT Rate</span>
-          <span className="w-36 shrink-0">Total inc VAT</span>
+          <span className="w-28 shrink-0">Base price (£)</span>
+          <span className="w-36 shrink-0">Customer price</span>
           <span className="w-32 shrink-0">Property Type</span>
           <span className="w-14 shrink-0 text-center">Live</span>
           <span className="w-7 shrink-0" />
@@ -356,10 +356,10 @@ export function PriceOptionsEditor({
                 </div>
               </div>
 
-              {/* Price ex VAT */}
+              {/* Base price (VAT hidden for now: label was "Price ex VAT") */}
               <div className="w-28 shrink-0">
                 <label className="sr-only" htmlFor={`po-price-${row.key}`}>
-                  Price ex VAT, option {n}
+                  Base price, option {n}
                 </label>
                 <div className="relative">
                   <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-dashboard-text">£</span>
@@ -378,7 +378,7 @@ export function PriceOptionsEditor({
                 {errors.price ? <p className="text-[10px] text-error-text mt-0.5">{errors.price}</p> : null}
               </div>
 
-              {/* VAT Rate */}
+              {/* VAT hidden for now: the VAT rate select is hidden and each row keeps its rate.
               <div className="w-24 shrink-0">
                 <select
                   id={`po-vat-${row.key}`}
@@ -394,8 +394,9 @@ export function PriceOptionsEditor({
                   ))}
                 </select>
               </div>
+              */}
 
-              {/* Inc VAT & Savings */}
+              {/* Customer price & Savings */}
               <div className="w-36 shrink-0 flex flex-col justify-center">
                 {price === null ? (
                   <span className="text-xs text-dashboard-muted">-</span>
@@ -403,7 +404,7 @@ export function PriceOptionsEditor({
                   <div>
                     <div className="text-xs font-bold tabular-nums text-dashboard-text">
                       <MoneyText pence={grossPence(price, row.vat_rate_bp)} />
-                      <span className="text-[10px] text-dashboard-muted font-normal ml-1">inc VAT</span>
+                      {/* VAT hidden for now: <span className="text-[10px] text-dashboard-muted font-normal ml-1">inc VAT</span> */}
                     </div>
                     {savingPence > 0 ? (
                       <span className="inline-block mt-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 bg-emerald-500/10">

@@ -50,16 +50,15 @@ test.describe("as the owner", () => {
     expect(response.headers()["content-type"]).toContain("text/csv");
   });
 
-  test("needs attention and VAT report tabs", async () => {
+  test("needs attention tab, VAT report hidden", async () => {
     await page.goto("/payments");
     await page.getByRole("tab", { name: "Needs attention" }).click();
     await expect(page.getByTestId("attention-table")).toContainText(
       credentials().bookings.disputed,
     );
     await expectAccessible(page);
-    await page.getByRole("tab", { name: "VAT report" }).click();
-    await expect(page.getByTestId("vat-report")).toContainText("VAT");
-    await expectAccessible(page);
+    // VAT hidden for now: the VAT report tab is not shown, even to the owner.
+    await expect(page.getByRole("tab", { name: "VAT report" })).toHaveCount(0);
   });
 
   test("payouts and disputes", async () => {

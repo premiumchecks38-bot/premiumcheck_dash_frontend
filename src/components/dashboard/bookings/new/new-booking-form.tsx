@@ -876,6 +876,7 @@ function QuoteSummary({
         ))}
       </ul>
       <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t-thin border-border pt-3 font-body text-small">
+        {/* VAT hidden for now: Subtotal and VAT rows
         <dt>Subtotal</dt>
         <dd className="text-right">
           <MoneyText pence={quote.subtotal_pence} />
@@ -884,6 +885,7 @@ function QuoteSummary({
         <dd className="text-right">
           <MoneyText pence={quote.vat_pence} />
         </dd>
+        */}
         <dt className="font-semibold">Total</dt>
         <dd className="text-right font-semibold" data-testid="quote-total">
           <MoneyText pence={quote.total_pence} />
