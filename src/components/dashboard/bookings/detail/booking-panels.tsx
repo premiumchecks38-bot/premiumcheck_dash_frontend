@@ -92,12 +92,14 @@ export function ServicesPanel({ booking }: { booking: BookingDetail }) {
               <th scope="col" className="px-3 py-2 text-right font-semibold">
                 Qty
               </th>
+              {/* VAT hidden for now: "Ex VAT" and "VAT" columns
               <th scope="col" className="px-3 py-2 text-right font-semibold">
                 Ex VAT
               </th>
               <th scope="col" className="px-3 py-2 text-right font-semibold">
                 VAT
               </th>
+              */}
               <th scope="col" className="py-2 pl-3 text-right font-semibold">
                 Total
               </th>
@@ -115,12 +117,14 @@ export function ServicesPanel({ booking }: { booking: BookingDetail }) {
                     <span className="block text-caption text-text-muted">{item.option_label}</span>
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{item.quantity}</td>
+                  {/* VAT hidden for now:
                   <td className="px-3 py-2 text-right">
                     <MoneyText pence={item.line_subtotal_pence} />
                   </td>
                   <td className="px-3 py-2 text-right">
                     <MoneyText pence={item.line_vat_pence} />
                   </td>
+                  */}
                   <td className="py-2 pl-3 text-right">
                     <MoneyText pence={item.line_subtotal_pence + item.line_vat_pence} />
                   </td>
@@ -133,12 +137,14 @@ export function ServicesPanel({ booking }: { booking: BookingDetail }) {
               <th scope="row" colSpan={2} className="py-2 pr-3 text-left font-semibold">
                 Total
               </th>
+              {/* VAT hidden for now:
               <td className="px-3 py-2 text-right">
                 <MoneyText pence={booking.totals.subtotal_pence} />
               </td>
               <td className="px-3 py-2 text-right">
                 <MoneyText pence={booking.totals.vat_pence} />
               </td>
+              */}
               <td className="py-2 pl-3 text-right font-bold">
                 <MoneyText pence={booking.totals.total_pence} />
               </td>

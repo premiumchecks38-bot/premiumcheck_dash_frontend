@@ -43,7 +43,7 @@ import {
   priceText,
   readPrice,
   STANDARD_VAT_BP,
-  VAT_RATES,
+  // VAT hidden for now: VAT_RATES is used only by the hidden VAT rate select.
 } from "@/lib/catalog/price";
 import { cleanText } from "@/lib/text/clean";
 import { cn } from "@/lib/utils/cn";
@@ -218,7 +218,8 @@ export default function PricesPage() {
     <>
       <PageHeader
         title="Prices"
-        description="Manage service pricing packages, discounts and VAT rates with instant Add, Edit and Delete."
+        // VAT hidden for now: was "Manage service pricing packages, discounts and VAT rates ..."
+        description="Manage service pricing packages and discounts with instant Add, Edit and Delete."
         breadcrumbs={[
           { label: "Dashboard", href: "/" },
           { label: "Catalog" },
@@ -343,10 +344,10 @@ export default function PricesPage() {
                               <tr className="border-b border-dashboard-border text-dashboard-muted whitespace-nowrap">
                                 <th className="py-2.5 px-3 font-medium">Package</th>
                                 <th className="py-2.5 px-3 font-medium w-28">Property</th>
-                                <th className="py-2.5 px-3 font-medium w-24 text-right whitespace-nowrap">Was (£)</th>
-                                <th className="py-2.5 px-3 font-medium w-32 text-right whitespace-nowrap">Ex VAT (£)</th>
-                                <th className="py-2.5 px-3 font-medium w-24 text-center whitespace-nowrap">VAT</th>
-                                <th className="py-2.5 px-4 font-medium w-48 text-right whitespace-nowrap">Inc VAT (£)</th>
+                                {/* VAT hidden for now: headers were "Was (£)", "Ex VAT (£)", "VAT", "Inc VAT (£)" */}
+                                <th className="py-2.5 px-3 font-medium w-24 text-right whitespace-nowrap">Was base (£)</th>
+                                <th className="py-2.5 px-3 font-medium w-32 text-right whitespace-nowrap">Base (£)</th>
+                                <th className="py-2.5 px-4 font-medium w-48 text-right whitespace-nowrap">Customer price (£)</th>
                                 <th className="py-2.5 px-3 font-medium text-center w-20 whitespace-nowrap">Status</th>
                                 <th className="py-2.5 px-3 font-medium text-right w-20 whitespace-nowrap">Actions</th>
                               </tr>
@@ -391,12 +392,13 @@ export default function PricesPage() {
                                       £{priceText(opt.price_pence)}
                                     </td>
 
-                                    {/* VAT Rate (display only, changed via Edit dialog) */}
+                                    {/* VAT hidden for now: VAT rate column
                                     <td className="py-2.5 px-3 text-center whitespace-nowrap">
                                       <span className="font-mono text-xs text-dashboard-muted font-medium">
                                         {opt.vat_rate_bp === 0 ? "0%" : `${opt.vat_rate_bp / 100}%`}
                                       </span>
                                     </td>
+                                    */}
 
                                     {/* Total Inc VAT Calculated */}
                                     <td className="py-2.5 px-4 font-mono text-right whitespace-nowrap">
@@ -545,7 +547,8 @@ function AddPriceOptionDialog({
   const [label, setLabel] = React.useState("");
   const [wasPrice, setWasPrice] = React.useState("");
   const [price, setPrice] = React.useState("");
-  const [vatRate, setVatRate] = React.useState<number>(STANDARD_VAT_BP);
+  // VAT hidden for now: the rate is not editable, new options use the standard rate.
+  const [vatRate] = React.useState<number>(STANDARD_VAT_BP);
   const [propertyTypeId, setPropertyTypeId] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
@@ -625,7 +628,7 @@ function AddPriceOptionDialog({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-dashboard-text">
-                  Was Price (£ ex VAT)
+                  Was base price (£)
                 </label>
                 <span className="text-[11px] text-dashboard-muted">Optional</span>
               </div>
@@ -642,7 +645,7 @@ function AddPriceOptionDialog({
               </div>
               {netWasPence > 0 && (
                 <span className="text-[11px] text-dashboard-muted mt-1 block font-mono">
-                  £{priceText(grossWasPence)} inc VAT
+                  Customer was £{priceText(grossWasPence)}
                 </span>
               )}
             </div>
@@ -650,7 +653,7 @@ function AddPriceOptionDialog({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-dashboard-text">
-                  Price (£ ex VAT) *
+                  Base price (£) *
                 </label>
               </div>
               <div className="relative">
@@ -666,13 +669,14 @@ function AddPriceOptionDialog({
               </div>
               {netNewPence > 0 && (
                 <span className="text-[11px] text-dashboard-text font-medium mt-1 block font-mono">
-                  £{priceText(grossNewPence)} inc VAT
+                  Customer pays £{priceText(grossNewPence)}
                 </span>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
+            {/* VAT hidden for now: the VAT rate select is hidden and the current rate is kept.
             <div>
               <label className="text-xs font-semibold text-dashboard-text block mb-1">VAT Rate</label>
               <select
@@ -687,6 +691,7 @@ function AddPriceOptionDialog({
                 ))}
               </select>
             </div>
+            */}
 
             <div>
               <label className="text-xs font-semibold text-dashboard-text block mb-1">
@@ -718,7 +723,7 @@ function AddPriceOptionDialog({
               </span>
               <span className="font-mono text-xs whitespace-nowrap">
                 <span className="line-through text-dashboard-muted mr-1.5">£{priceText(grossWasPence)}</span>
-                <span className="font-bold">£{priceText(grossNewPence)} inc VAT</span>
+                <span className="font-bold">£{priceText(grossNewPence)}</span>
               </span>
             </div>
           )}
@@ -752,7 +757,8 @@ function EditPriceOptionDialog({
   const [label, setLabel] = React.useState(cleanLabel);
   const [wasPrice, setWasPrice] = React.useState(initialWas);
   const [price, setPrice] = React.useState(priceText(option.price_pence));
-  const [vatRate, setVatRate] = React.useState(option.vat_rate_bp);
+  // VAT hidden for now: the rate is not editable, the option keeps its current rate.
+  const [vatRate] = React.useState(option.vat_rate_bp);
   const [propertyTypeId, setPropertyTypeId] = React.useState(
     option.property_type_id ?? option.property_type?.id ?? "",
   );
@@ -858,7 +864,7 @@ function EditPriceOptionDialog({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-dashboard-text">
-                  Was Price (£ ex VAT)
+                  Was base price (£)
                 </label>
                 <span className="text-[11px] text-dashboard-muted">Optional</span>
               </div>
@@ -875,7 +881,7 @@ function EditPriceOptionDialog({
               </div>
               {netWasPence > 0 && (
                 <span className="text-[11px] text-dashboard-muted mt-1 block font-mono">
-                  £{priceText(grossWasPence)} inc VAT
+                  Customer was £{priceText(grossWasPence)}
                 </span>
               )}
             </div>
@@ -883,7 +889,7 @@ function EditPriceOptionDialog({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-dashboard-text">
-                  Price (£ ex VAT) *
+                  Base price (£) *
                 </label>
               </div>
               <div className="relative">
@@ -899,7 +905,7 @@ function EditPriceOptionDialog({
               </div>
               {netNewPence > 0 && (
                 <span className="text-[11px] text-dashboard-text font-medium mt-1 block font-mono">
-                  £{priceText(grossNewPence)} inc VAT
+                  Customer pays £{priceText(grossNewPence)}
                 </span>
               )}
             </div>
@@ -907,6 +913,7 @@ function EditPriceOptionDialog({
 
           {/* VAT & Property Type */}
           <div className="grid grid-cols-2 gap-4">
+            {/* VAT hidden for now: the VAT rate select is hidden and the current rate is kept.
             <div>
               <label className="text-xs font-semibold text-dashboard-text block mb-1">VAT Rate</label>
               <select
@@ -921,6 +928,7 @@ function EditPriceOptionDialog({
                 ))}
               </select>
             </div>
+            */}
 
             <div>
               <label className="text-xs font-semibold text-dashboard-text block mb-1">
@@ -953,7 +961,7 @@ function EditPriceOptionDialog({
               </span>
               <span className="font-mono text-xs whitespace-nowrap">
                 <span className="line-through text-dashboard-muted mr-1.5">£{priceText(grossWasPence)}</span>
-                <span className="font-bold">£{priceText(grossNewPence)} inc VAT</span>
+                <span className="font-bold">£{priceText(grossNewPence)}</span>
               </span>
             </div>
           )}

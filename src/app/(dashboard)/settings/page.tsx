@@ -301,6 +301,7 @@ export default function SettingsPage() {
                 disabled={!canEdit}
               />
 
+              {/* VAT hidden for now: the saved VAT number is kept and sent back unchanged.
               <TextField
                 label="VAT number"
                 value={formData.company.vat_number}
@@ -308,6 +309,7 @@ export default function SettingsPage() {
                 placeholder="e.g. GB 123 4567 89"
                 disabled={!canEdit}
               />
+              */}
             </div>
 
             <TextField

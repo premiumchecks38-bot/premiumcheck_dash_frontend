@@ -43,7 +43,8 @@ test("new phone booking with a live quote", async () => {
   await page.getByTestId("add-service").click();
   await expect(page.getByTestId("booking-lines").getByLabel(/^Service \d$/)).toHaveCount(2);
   await expect(page.getByTestId("quote-total")).not.toHaveText(first);
-  await expect(quote).toContainText("VAT");
+  // VAT hidden for now: the quote shows only the total.
+  await expect(quote).not.toContainText("VAT");
 
   await chooseOpenWindow(page, "new-booking", 3);
   await expect(page.getByRole("radio", { name: /^Pay on inspection/ })).toBeChecked();

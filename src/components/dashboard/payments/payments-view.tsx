@@ -33,6 +33,9 @@ const RevenueChart = dynamic(
   { ssr: false, loading: () => <Skeleton className="h-chart w-full" /> },
 );
 
+// VAT hidden for now: set NEXT_PUBLIC_SHOW_VAT_REPORT=true to bring back the VAT report tab.
+const SHOW_VAT_REPORT = process.env.NEXT_PUBLIC_SHOW_VAT_REPORT === "true";
+
 const TABS = ["transactions", "attention", "vat"] as const;
 type Tab = (typeof TABS)[number];
 
@@ -41,7 +44,7 @@ export function PaymentsView() {
   const router = useRouter();
   const pathname = usePathname();
   const { role } = useSessionUser();
-  const vatAllowed = role === "owner" || role === "admin";
+  const vatAllowed = SHOW_VAT_REPORT && (role === "owner" || role === "admin");
   const preset = parsePreset(params.get("range") ?? "");
   const range = rangeFor(preset, { from: params.get("from") ?? "", to: params.get("to") ?? "" });
   const rawTab = params.get("tab") ?? "";
@@ -218,7 +221,8 @@ export function PaymentsView() {
           Daily takings
         </h2>
         <p className="mt-1 font-body text-small text-text-muted">
-          Gross and net received per day, including VAT.
+          {/* VAT hidden for now: was "Gross and net received per day, including VAT." */}
+          Gross and net received per day.
         </p>
         {s ? (
           <>
@@ -239,9 +243,11 @@ export function PaymentsView() {
         <TabsList className="mb-4">
           <TabsTrigger value="transactions">Transactions</TabsTrigger>
           <TabsTrigger value="attention">Needs attention</TabsTrigger>
-          <Can requires={{ roles: ["owner", "admin"] }}>
-            <TabsTrigger value="vat">VAT report</TabsTrigger>
-          </Can>
+          {SHOW_VAT_REPORT ? (
+            <Can requires={{ roles: ["owner", "admin"] }}>
+              <TabsTrigger value="vat">VAT report</TabsTrigger>
+            </Can>
+          ) : null}
         </TabsList>
         <TabsContent value="transactions">
           <Transactions range={range} />

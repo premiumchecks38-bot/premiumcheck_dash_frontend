@@ -44,7 +44,7 @@ const COMMANDS: NavCommand[] = [
   { title: "Customers", category: "Operations", href: "/customers", page: "customers", icon: Users },
   { title: "Payments and Payouts", category: "Finance", href: "/payments", page: "payments", icon: CreditCard },
   { title: "Services catalog", category: "Catalog", href: "/services", page: "services", icon: Layers },
-  { title: "Prices and VAT", category: "Catalog", href: "/prices", page: "prices", icon: Tag },
+  { title: "Prices", category: "Catalog", href: "/prices", page: "prices", icon: Tag },
   { title: "Coverage areas", category: "Catalog", href: "/areas", page: "areas", icon: MapPin },
   { title: "Availability and slots", category: "Catalog", href: "/availability", page: "availability", icon: Calendar },
   { title: "Engineers and Inspectors", category: "Catalog", href: "/engineers", page: "availability", icon: HardHat },

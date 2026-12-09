@@ -159,7 +159,7 @@ function ServicesList() {
     { id: "category", header: "Category", cell: ({ row }) => row.original.category.name },
     {
       id: "price",
-      header: "From (ex VAT)",
+      header: "From (base)", // VAT hidden for now: was "From (ex VAT)"
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
           {row.original.from_price_pence === null ? (
