@@ -57,17 +57,22 @@ export function ComposeDialog({ onSent }: { onSent: (thread: ThreadSummary) => v
   return (
     <Dialog open={open} onOpenChange={(next) => !send.isPending && setOpen(next)}>
       <DialogTrigger asChild>
-        <Button type="button" size="sm" className="shrink-0 gap-1.5 px-3">
-          <SquarePen className="size-4" aria-hidden="true" />
+        <Button
+          type="button"
+          size="xs"
+          className="relative h-8 shrink-0 gap-1.5 px-2.5 after:absolute after:inset-x-0 after:-inset-y-1.5"
+        >
+          <SquarePen className="size-3.5" aria-hidden="true" />
           New email
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-xl p-0"
+        className="w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-xl p-0 [&>button]:top-1.5 [&>button]:right-2"
         hideClose={send.isPending}
         onPointerDownOutside={(event) => event.preventDefault()}
       >
         <form
+          className="flex max-h-[calc(100dvh-2rem)] min-w-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             if (send.isPending || !ready) return;
@@ -75,81 +80,89 @@ export function ComposeDialog({ onSent }: { onSent: (thread: ThreadSummary) => v
             send.mutate({ sender: draft.sender, to, subject, body, request_id: requestId.current });
           }}
         >
-          <div className="border-b border-border px-5 py-4 pr-14 sm:px-6 sm:pr-16">
-            <DialogTitle className="text-h4 text-primary">New email</DialogTitle>
-            <DialogDescription className="mt-1 text-small [overflow-wrap:anywhere]">
+          <div className="flex min-h-14 shrink-0 items-center border-b border-border pr-14 pl-4 sm:pl-5">
+            <DialogTitle className="text-lg text-primary">New email</DialogTitle>
+            <DialogDescription className="sr-only">
               Replies come back to this inbox.
             </DialogDescription>
           </div>
-          <fieldset disabled={send.isPending} className="min-w-0 space-y-4 px-5 py-5 sm:px-6">
-            <FormField id="compose-from" label="From">
-              <Select
-                value={draft.sender}
-                disabled={send.isPending}
-                onValueChange={(address) => {
-                  if (address === teams || address === reply) edit("sender", address);
-                }}
-              >
-                <SelectTrigger id="compose-from" className="text-small">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="z-modal">
-                  <SelectItem value={teams}>{teams}</SelectItem>
-                  <SelectItem value={reply}>{reply}</SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-            <FormField id="compose-to" label="To">
-              <Input
-                id="compose-to"
-                type="email"
-                required
-                autoComplete="off"
-                placeholder="name@example.com"
-                value={draft.to}
-                maxLength={320}
-                onChange={(event) => edit("to", event.target.value)}
-              />
-            </FormField>
-            <FormField id="compose-subject" label="Subject">
-              <Input
-                id="compose-subject"
-                required
-                placeholder="Add a subject"
-                maxLength={300}
-                value={draft.subject}
-                onChange={(event) => edit("subject", event.target.value)}
-              />
-            </FormField>
-            <FormField id="compose-body" label="Message">
-              <Textarea
-                id="compose-body"
-                required
-                rows={7}
-                className="h-[clamp(8rem,24dvh,18rem)] resize-y leading-relaxed"
-                maxLength={20000}
-                placeholder="Write your email"
-                value={draft.body}
-                onChange={(event) => edit("body", event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-                    event.preventDefault();
-                    event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-              />
-            </FormField>
-            {send.isError && (
-              <p role="alert" className="text-small text-error-text">
-                {actionErrorMessage(send.error)}
-              </p>
-            )}
-          </fieldset>
-          <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3 sm:px-6">
+          <div className="min-h-0 overflow-y-auto overscroll-contain">
+            <fieldset disabled={send.isPending} className="min-w-0 space-y-3 px-4 py-3.5 sm:px-5">
+              <FormField id="compose-from" label="From" className="gap-1">
+                <Select
+                  value={draft.sender}
+                  disabled={send.isPending}
+                  onValueChange={(address) => {
+                    if (address === teams || address === reply) edit("sender", address);
+                  }}
+                >
+                  <SelectTrigger
+                    id="compose-from"
+                    className="min-h-10 px-3 py-1.5 text-small sm:min-h-9"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-modal">
+                    <SelectItem value={teams}>{teams}</SelectItem>
+                    <SelectItem value={reply}>{reply}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormField>
+              <FormField id="compose-to" label="To" className="gap-1">
+                <Input
+                  id="compose-to"
+                  className="min-h-10 px-3 py-1.5 sm:min-h-9 sm:text-small"
+                  type="email"
+                  required
+                  autoComplete="off"
+                  placeholder="name@example.com"
+                  value={draft.to}
+                  maxLength={320}
+                  onChange={(event) => edit("to", event.target.value)}
+                />
+              </FormField>
+              <FormField id="compose-subject" label="Subject" className="gap-1">
+                <Input
+                  id="compose-subject"
+                  className="min-h-10 px-3 py-1.5 sm:min-h-9 sm:text-small"
+                  required
+                  placeholder="Add a subject"
+                  maxLength={300}
+                  value={draft.subject}
+                  onChange={(event) => edit("subject", event.target.value)}
+                />
+              </FormField>
+              <FormField id="compose-body" label="Message" className="gap-1">
+                <Textarea
+                  id="compose-body"
+                  required
+                  rows={4}
+                  className="h-[clamp(5rem,16dvh,8rem)] min-h-20 resize-y px-3 py-2 leading-relaxed sm:text-small"
+                  maxLength={20000}
+                  placeholder="Write your email"
+                  value={draft.body}
+                  onChange={(event) => edit("body", event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+              </FormField>
+            </fieldset>
+          </div>
+          {send.isError && (
+            <p role="alert" className="shrink-0 px-4 pb-3 text-small text-error-text sm:px-5">
+              {actionErrorMessage(send.error)}
+            </p>
+          )}
+          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-4 py-2.5 sm:px-5">
             <Button
               type="button"
               variant="ghost"
               size="sm"
+              className="min-h-9 px-3 py-1.5"
               disabled={send.isPending}
               onClick={() => {
                 send.reset();
@@ -160,8 +173,14 @@ export function ComposeDialog({ onSent }: { onSent: (thread: ThreadSummary) => v
             >
               Discard
             </Button>
-            <Button type="submit" size="sm" disabled={!ready} loading={send.isPending}>
-              {!send.isPending && <Send className="size-4" aria-hidden="true" />}
+            <Button
+              type="submit"
+              size="sm"
+              className="min-h-9 gap-2 px-3.5 py-1.5"
+              disabled={!ready}
+              loading={send.isPending}
+            >
+              {!send.isPending && <Send className="size-3.5" aria-hidden="true" />}
               Send email
             </Button>
           </div>

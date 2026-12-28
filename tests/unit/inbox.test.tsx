@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { ConversationPanel } from "@/components/dashboard/inbox/conversation-panel";
 import { InboxView } from "@/components/dashboard/inbox/inbox-view";
+import { replyText } from "@/components/dashboard/inbox/reply-text";
 import type { Conversation, ThreadSummary } from "@/lib/api/schemas";
 import { admin } from "@/lib/client/api";
 
@@ -44,7 +45,62 @@ function mount(element: React.ReactNode) {
   return render(<QueryClientProvider client={client}>{element}</QueryClientProvider>);
 }
 
-afterEach(() => vi.resetAllMocks());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetAllMocks();
+});
+
+it("shows only reply text and time in each bubble, including wrapped Gmail replies", async () => {
+  // The history follows the latest message on resize. jsdom has no layout observer.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  const body =
+    "Friday works.\r\n\r\nOn Tue, Dec 29, 2026 at 12:47 AM Premium Property Checks <\r\nteams@premiumchecks.co.uk> wrote:\r\n\r\n> Is Friday convenient?";
+  const incoming = { ...conversation.messages[0]!, body };
+  const current = { ...thread, preview: body, is_read: true };
+  const sent = {
+    ...incoming,
+    id: "sent-1",
+    mailbox: "teams@premiumchecks.co.uk",
+    status: "sent" as const,
+    body: "Is Friday convenient?",
+  };
+  vi.mocked(admin).mockImplementation(async (path) =>
+    path === "/inbox"
+      ? { threads: [current], unread: 0, meta: { total_pages: 1 }, receiving_configured: true }
+      : { thread: current, messages: [sent, incoming] },
+  );
+  mount(<InboxView />);
+  const row = await screen.findByRole("button", { name: /Oliver Bennett/ });
+  expect(row.textContent).toContain("Friday works.");
+  expect(row.textContent).not.toContain("wrote:");
+  fireEvent.click(row);
+  const chat = await screen.findByRole("list", { name: "Conversation history" });
+  const bubbles = chat.querySelectorAll("li");
+  expect(bubbles).toHaveLength(2);
+  expect(chat.querySelectorAll("time[datetime]")).toHaveLength(2);
+  const messages = Array.from(bubbles, (bubble) =>
+    bubble.textContent.replace(bubble.querySelector("time")?.textContent ?? "", "").trim(),
+  );
+  expect(messages).toEqual(["Is Friday convenient?", "Friday works."]);
+  expect(chat.querySelector("details")).toBeNull();
+});
+
+it.each([
+  ["Yes.\n\nOn Friday, Sam wrote:\nPrevious email", "Yes."],
+  ["Great.\n\n-----Original Message-----\nOld email", "Great."],
+  ["Great.\n__________\nFrom: Sam\nSent: Monday\nOld email", "Great."],
+  ["> Your name?\nOliver\n> Which day?\nFriday", "Oliver\nFriday"],
+  ["On Friday I can meet.\nOn Thu, Sam wrote:\n> Can you meet?", "On Friday I can meet."],
+  ["Please use the side door.\n\nThanks,\nSam", "Please use the side door.\n\nThanks,\nSam"],
+])("keeps the customer's answer in %s", (body, expected) => {
+  expect(replyText(body)).toBe(expected);
+});
 
 it("toggles the full workspace without losing the current conversation or draft", async () => {
   vi.mocked(admin).mockImplementation(async (path) =>
