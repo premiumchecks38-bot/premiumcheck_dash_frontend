@@ -2538,6 +2538,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive Mail
+         * @description Accept only signed deliveries from the Cloudflare Email Worker.
+         */
+        post: operations["receive_mail_api_v1_webhooks_inbox_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inbox
+         * @description Browse incoming mail and contact submissions.
+         */
+        get: operations["inbox_api_v1_admin_inbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inbox/{thread_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Conversation
+         * @description Load a conversation for the general mailbox.
+         */
+        get: operations["conversation_api_v1_admin_inbox__thread_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inbox/{thread_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Thread
+         * @description Acknowledge the displayed messages.
+         */
+        post: operations["read_thread_api_v1_admin_inbox__thread_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inbox/{thread_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reply
+         * @description Queue a reply from the shared address.
+         */
+        post: operations["reply_api_v1_admin_inbox__thread_id__reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/leads/messages/{contact_id}/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contact Conversation
+         * @description Show history only for a website enquiry.
+         */
+        get: operations["contact_conversation_api_v1_admin_leads_messages__contact_id__conversation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/leads/messages/{contact_id}/conversation/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Enquiry
+         * @description Mark an enquiry read when the team opens its conversation.
+         */
+        post: operations["read_enquiry_api_v1_admin_leads_messages__contact_id__conversation_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/leads/messages/{contact_id}/conversation/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reply To Enquiry
+         * @description Reply to the address on a stored enquiry.
+         */
+        post: operations["reply_to_enquiry_api_v1_admin_leads_messages__contact_id__conversation_reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/bookings/{reference}/certificates": {
         parameters: {
             query?: never;
@@ -5216,6 +5376,18 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiResponse[Conversation] */
+        ApiResponse_Conversation_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["Conversation"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiResponse[CoverageCheck] */
         ApiResponse_CoverageCheck_: {
             /**
@@ -5312,6 +5484,18 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiResponse[InboxPage] */
+        ApiResponse_InboxPage_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["InboxPage"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiResponse[LeadCounts] */
         ApiResponse_LeadCounts_: {
             /**
@@ -5393,6 +5577,18 @@ export interface components {
              */
             success: true;
             data: components["schemas"]["MediaSyncResult"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiResponse[MessageOut] */
+        ApiResponse_MessageOut_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["MessageOut"];
             /** Message */
             message?: string | null;
         };
@@ -5694,6 +5890,18 @@ export interface components {
              */
             success: true;
             data: components["schemas"]["TeamMemberResponse"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiResponse[ThreadSummary] */
+        ApiResponse_ThreadSummary_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["ThreadSummary"];
             /** Message */
             message?: string | null;
         };
@@ -7559,6 +7767,15 @@ export interface components {
             created_at: string;
         };
         /**
+         * Conversation
+         * @description A thread and its chronological correspondence.
+         */
+        Conversation: {
+            thread: components["schemas"]["ThreadSummary"];
+            /** Messages */
+            messages: components["schemas"]["MessageOut"][];
+        };
+        /**
          * CoverageCheck
          * @description Whether a postcode is covered, and by which area.
          */
@@ -8247,6 +8464,19 @@ export interface components {
             reason: string;
         };
         /**
+         * InboxPage
+         * @description Thread summaries with the unread count across all pages.
+         */
+        InboxPage: {
+            /** Threads */
+            threads: components["schemas"]["ThreadSummary"][];
+            meta: components["schemas"]["PaginationMeta"];
+            /** Unread */
+            unread: number;
+            /** Receiving Configured */
+            receiving_configured: boolean;
+        };
+        /**
          * IntegrationSettings
          * @description Analytics ids (public).
          */
@@ -8558,6 +8788,29 @@ export interface components {
             label: string;
             /** Field */
             field: string;
+        };
+        /**
+         * MessageOut
+         * @description A plain-text message, with delivery state on dashboard replies.
+         */
+        MessageOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Body */
+            body: string;
+            /** Mailbox */
+            mailbox: string | null;
+            /** Attachment Names */
+            attachment_names: string[];
+            status: components["schemas"]["EmailStatus"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * NextPayout
@@ -10552,6 +10805,17 @@ export interface components {
             marked: number;
         };
         /**
+         * ReadIn
+         * @description Acknowledge only the latest incoming message actually displayed.
+         */
+        ReadIn: {
+            /**
+             * Last Incoming Id
+             * Format: uuid
+             */
+            last_incoming_id: string;
+        };
+        /**
          * RedirectCreate
          * @description A redirect from an old path.
          */
@@ -10788,6 +11052,19 @@ export interface components {
         ReorderRequest: {
             /** Items */
             items: components["schemas"]["ReorderItem"][];
+        };
+        /**
+         * ReplyIn
+         * @description The recipient and sender always come from the server.
+         */
+        ReplyIn: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Body */
+            body: string;
         };
         /**
          * RescheduleRequest
@@ -11358,6 +11635,39 @@ export interface components {
         TeamPasswordReset: {
             /** Temporary Password */
             temporary_password: string;
+        };
+        /**
+         * ThreadSummary
+         * @description One row of the shared inbox.
+         */
+        ThreadSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Subject */
+            subject: string;
+            /** Preview */
+            preview: string;
+            /** Is Read */
+            is_read: boolean;
+            /**
+             * Last Incoming Id
+             * Format: uuid
+             */
+            last_incoming_id: string;
+            /**
+             * Last Activity At
+             * Format: date-time
+             */
+            last_activity_at: string;
         };
         /**
          * TimelineEntry
@@ -19997,6 +20307,265 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receive_mail_api_v1_webhooks_inbox_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+        };
+    };
+    inbox_api_v1_admin_inbox_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                unread?: boolean;
+                source?: ("email" | "contact") | null;
+                /** @description 1 based page number. */
+                page?: number;
+                /** @description Items per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_InboxPage_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conversation_api_v1_admin_inbox__thread_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Conversation_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_thread_api_v1_admin_inbox__thread_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ThreadSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_api_v1_admin_inbox__thread_id__reply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_MessageOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contact_conversation_api_v1_admin_leads_messages__contact_id__conversation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Conversation_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_enquiry_api_v1_admin_leads_messages__contact_id__conversation_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ThreadSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_to_enquiry_api_v1_admin_leads_messages__contact_id__conversation_reply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_MessageOut_"];
                 };
             };
             /** @description Validation Error */

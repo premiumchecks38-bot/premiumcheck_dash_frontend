@@ -31,7 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-GB" className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body
-        className="min-h-screen bg-background font-body text-text antialiased"
+        className="min-h-screen bg-background font-body text-text antialiased has-[[data-workspace]]:min-h-dvh"
         suppressHydrationWarning
       >
         <Providers>{children}</Providers>

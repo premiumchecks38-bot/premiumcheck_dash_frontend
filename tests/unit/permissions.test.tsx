@@ -80,6 +80,8 @@ describe("sidebar filtering", () => {
     const hrefs = sidebarHrefs(user("owner"));
     expect(hrefs).toContain("/team");
     expect(hrefs).toContain("/payments/disputes");
+    expect(hrefs).toContain("/email");
+    expect(sidebarHrefs(user("admin"))).toContain("/email");
   });
 
   it("hides payments and admin pages from a manager without payments", () => {
@@ -101,6 +103,7 @@ describe("sidebar filtering", () => {
       "/settings",
       "/audit-log",
       "/email-log",
+      "/email",
       "/blog",
     ]) {
       expect(hrefs).not.toContain(hidden);
