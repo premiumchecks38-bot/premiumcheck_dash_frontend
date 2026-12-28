@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,19 +13,23 @@ import {
   Minimize2,
   RefreshCw,
   Search,
+  Trash2,
 } from "lucide-react";
+import { toast } from "sonner";
 
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { InboxPage, ThreadSummary } from "@/lib/api/schemas";
 import { admin } from "@/lib/client/api";
-import { errorMessage } from "@/lib/client/errors";
+import { actionErrorMessage, errorMessage } from "@/lib/client/errors";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatTime } from "@/lib/utils/format";
 
-import { ConversationPanel, inboxKey } from "./conversation-panel";
+import { ComposeDialog } from "./compose-email";
+import { ConversationPanel, inboxKey, TrashAction } from "./conversation-panel";
 import styles from "./inbox.module.css";
 import { UnreadDot } from "./unread-dot";
 
@@ -34,6 +38,7 @@ const filters = [
   { id: "unread", label: "Unread" },
   { id: "email", label: "Email" },
   { id: "contact", label: "Enquiries" },
+  { id: "trash", label: "Trash" },
 ] as const;
 type Filter = (typeof filters)[number]["id"];
 
@@ -58,7 +63,7 @@ function ThreadRow({
       aria-current={selected ? "true" : undefined}
       data-unread={unread}
       className={cn(
-        "flex w-full items-start px-5 py-4 text-left transition-colors duration-normal ease-standard hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring motion-reduce:transition-none",
+        "flex w-full items-start py-4 pr-12 pl-5 text-left transition-colors duration-normal ease-standard hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring motion-reduce:transition-none",
         selected && "bg-surface-alt hover:bg-surface-alt",
       )}
     >
@@ -102,12 +107,18 @@ export function InboxView() {
   const [filter, setFilter] = React.useState<Filter>("all");
   const [page, setPage] = React.useState(1);
   const [selected, setSelected] = React.useState<string | null>(null);
+  const [deleting, setDeleting] = React.useState<ThreadSummary | null>(null);
   const [fullscreen, setFullscreen] = React.useState(false);
   const listRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     if (!fullscreen) return;
     function exit(event: KeyboardEvent) {
-      if (event.key === "Escape" && !event.defaultPrevented) setFullscreen(false);
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector('[role="dialog"]')
+      )
+        setFullscreen(false);
     }
     document.addEventListener("keydown", exit);
     return () => document.removeEventListener("keydown", exit);
@@ -129,6 +140,7 @@ export function InboxView() {
           page_size: 30,
           search: term,
           unread: filter === "unread" || undefined,
+          trashed: filter === "trash" || undefined,
           source: filter === "contact" || filter === "email" ? filter : undefined,
         },
       }),
@@ -141,6 +153,44 @@ export function InboxView() {
   function changePage(next: number) {
     setPage(next);
     if (listRef.current) listRef.current.scrollTop = 0;
+  }
+
+  function openSent(thread: ThreadSummary) {
+    setSearch("");
+    setTerm("");
+    setFilter("all");
+    changePage(1);
+    setSelected(thread.id);
+    void queryClient.invalidateQueries({ queryKey: inboxKey });
+  }
+
+  const move = useMutation({
+    mutationFn: (thread: ThreadSummary) =>
+      thread.trashed_at
+        ? admin<ThreadSummary>(`/inbox/${thread.id}/restore`, { method: "POST" })
+        : admin<ThreadSummary>(`/inbox/${thread.id}/trash`, {
+            json: { last_activity_at: thread.last_activity_at },
+          }),
+    onSuccess: (updated) => {
+      setSelected((id) => (id === updated.id ? null : id));
+      if (data?.threads.length === 1 && page > 1) changePage(page - 1);
+      toast.success(updated.trashed_at ? "Moved to Trash" : "Conversation restored");
+    },
+    onError: (error) => toast.error(actionErrorMessage(error)),
+    onSettled: async (_, __, thread) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: inboxKey }),
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "conversation", "/inbox/" + thread.id],
+        }),
+      ]);
+    },
+  });
+
+  function moveThread(thread: ThreadSummary) {
+    if (move.isPending) return;
+    if (thread.trashed_at) move.mutate(thread);
+    else setDeleting(thread);
   }
 
   function refresh() {
@@ -191,23 +241,26 @@ export function InboxView() {
             selected ? "hidden" : "flex",
           )}
         >
-          <div className="flex min-h-20 shrink-0 items-center gap-1 px-3 py-3 pl-5">
-            <div className="min-w-0 flex-1">
-              <h1 className="font-heading text-h3 font-bold tracking-tight text-primary">Email</h1>
-              <p className="truncate text-small text-text-muted">info@premiumchecks.co.uk</p>
+          <div className="min-h-20 shrink-0 px-3 py-3 pl-5">
+            <div className="flex items-center gap-1">
+              <h1 className="min-w-0 flex-1 font-heading text-h3 font-bold tracking-tight text-primary">
+                {filter === "trash" ? "Trash" : "Email"}
+              </h1>
+              <ComposeDialog onSent={openSent} />
+              <Button
+                variant="ghost"
+                size="none"
+                className="size-10 shrink-0 rounded-md text-text-muted hover:text-text"
+                onClick={refresh}
+                disabled={busy}
+                aria-label="Refresh inbox"
+                title="Refresh inbox"
+              >
+                <RefreshCw className={cn("size-4", busy && "motion-safe:animate-spin")} />
+              </Button>
+              {screenButton}
             </div>
-            <Button
-              variant="ghost"
-              size="none"
-              className="size-10 shrink-0 rounded-md text-text-muted hover:text-text"
-              onClick={refresh}
-              disabled={busy}
-              aria-label="Refresh inbox"
-              title="Refresh inbox"
-            >
-              <RefreshCw className={cn("size-4", busy && "motion-safe:animate-spin")} />
-            </Button>
-            {screenButton}
+            <p className="truncate text-small text-text-muted">info@premiumchecks.co.uk</p>
           </div>
           <div className="shrink-0 border-b border-border">
             <div className="relative mx-4">
@@ -223,7 +276,7 @@ export function InboxView() {
               />
             </div>
             <div
-              className="mt-1.5 flex items-center justify-between gap-2 overflow-x-auto px-4"
+              className="mt-1.5 flex items-center justify-between gap-1 overflow-x-auto px-4"
               role="group"
               aria-label="Filter conversations"
             >
@@ -234,7 +287,10 @@ export function InboxView() {
                   key={id}
                   type="button"
                   aria-pressed={filter === id}
+                  aria-label={id === "trash" ? label : undefined}
+                  title={id === "trash" ? label : undefined}
                   onClick={() => {
+                    if ((filter === "trash") !== (id === "trash")) setSelected(null);
                     setFilter(id);
                     changePage(1);
                   }}
@@ -245,8 +301,12 @@ export function InboxView() {
                       : "text-text-muted after:scale-x-0 hover:text-text",
                   )}
                 >
-                  {label}
-                  {id === "unread" && data && data.unread > 0 && ` (${data.unread})`}
+                  {id === "trash" ? <Trash2 className="size-4" aria-hidden="true" /> : label}
+                  {id === "unread" &&
+                    filter !== "trash" &&
+                    data &&
+                    data.unread > 0 &&
+                    ` (${data.unread})`}
                 </Button>
               ))}
             </div>
@@ -267,12 +327,14 @@ export function InboxView() {
               </div>
             ) : data?.threads.length ? (
               data.threads.map((thread) => (
-                <ThreadRow
-                  key={thread.id}
-                  thread={thread}
-                  selected={thread.id === selected}
-                  onOpen={() => setSelected(thread.id)}
-                />
+                <div key={thread.id} className="relative">
+                  <ThreadRow
+                    thread={thread}
+                    selected={thread.id === selected}
+                    onOpen={() => setSelected(thread.id)}
+                  />
+                  <TrashAction thread={thread} onMove={moveThread} compact />
+                </div>
               ))
             ) : (
               <div className="flex flex-col items-center gap-2 px-4 py-14 text-center text-small text-text-muted">
@@ -282,7 +344,9 @@ export function InboxView() {
                     ? "No matching conversations"
                     : filter === "unread"
                       ? "No unread messages"
-                      : "No conversations yet"}
+                      : filter === "trash"
+                        ? "Trash is empty"
+                        : "No conversations yet"}
                 </span>
                 {(term || filter !== "all") && (
                   <Button
@@ -290,6 +354,7 @@ export function InboxView() {
                     variant="outline"
                     onClick={() => {
                       setSearch("");
+                      if (filter === "trash") setSelected(null);
                       setFilter("all");
                       changePage(1);
                     }}
@@ -342,6 +407,7 @@ export function InboxView() {
               canEdit
               mobileAction={screenButton}
               onBack={() => setSelected(null)}
+              onMove={moveThread}
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center motion-safe:animate-fade-in">
@@ -350,12 +416,33 @@ export function InboxView() {
                 Select a conversation
               </h2>
               <p className="max-w-xs text-small leading-relaxed text-text-muted">
-                Open an email or website enquiry to read the full history and reply.
+                {filter === "trash"
+                  ? "Open a deleted conversation to read it or restore it to your inbox."
+                  : "Open an email or website enquiry to read the full history and reply."}
               </p>
             </div>
           )}
         </section>
       </div>
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        title="Move conversation to Trash?"
+        description={
+          <span className="[overflow-wrap:anywhere]">
+            {deleting?.subject} will move to Trash for everyone. You can restore it later.
+            {deleting?.contact_id
+              ? " The original enquiry will stay in Leads."
+              : " Gmail copies will stay in Gmail."}
+          </span>
+        }
+        confirmLabel="Move to Trash"
+        onConfirm={async () => {
+          if (deleting) await move.mutateAsync(deleting).catch(() => undefined);
+        }}
+      />
     </div>
   );
 }

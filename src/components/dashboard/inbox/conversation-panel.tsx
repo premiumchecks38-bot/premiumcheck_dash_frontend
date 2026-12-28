@@ -3,7 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, ArrowUpRight, Check, Clock3, Paperclip, Send } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Clock3,
+  Paperclip,
+  Send,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";
@@ -47,7 +57,7 @@ function Bubble({ message, name }: { message: InboxMessage; name: string }) {
     >
       <div className="flex max-w-full flex-wrap items-baseline gap-x-2 text-caption text-text-muted">
         <span className="max-w-full truncate font-semibold text-text">
-          {outgoing ? "You" : name}
+          {outgoing ? (message.mailbox ?? "You") : name}
         </span>
         <time dateTime={date}>
           {formatDate(date, "short")} · {formatTime(date)}
@@ -171,14 +181,47 @@ function ReplyBox({ path, email }: { path: string; email: string }) {
   );
 }
 
+export function TrashAction({
+  thread,
+  onMove,
+  compact = false,
+}: {
+  thread: ThreadSummary;
+  onMove: (thread: ThreadSummary) => void;
+  compact?: boolean;
+}) {
+  const restore = Boolean(thread.trashed_at);
+  const label = restore ? "Restore conversation" : "Delete conversation";
+  const Icon = restore ? Undo2 : Trash2;
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="none"
+      className={cn(
+        "size-10 shrink-0 rounded-md text-text-muted transition-colors motion-reduce:transition-none",
+        restore ? "hover:text-primary" : "hover:text-error-text",
+        compact && "absolute top-1/2 right-1.5 -translate-y-1/2 md:size-9",
+      )}
+      aria-label={compact ? label + " " + thread.subject : label}
+      title={label}
+      onClick={() => onMove(thread)}
+    >
+      <Icon className="size-4" aria-hidden="true" />
+    </Button>
+  );
+}
+
 function ThreadHeader({
   thread,
   onBack,
   mobileAction,
+  onMove,
 }: {
   thread: ThreadSummary;
   onBack: () => void;
   mobileAction?: React.ReactNode;
+  onMove?: (thread: ThreadSummary) => void;
 }) {
   return (
     <div className="flex min-h-20 shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-3 md:px-6">
@@ -217,6 +260,7 @@ function ThreadHeader({
           </Link>
         </Button>
       )}
+      {onMove && <TrashAction thread={thread} onMove={onMove} />}
       {mobileAction && <div className="md:hidden">{mobileAction}</div>}
     </div>
   );
@@ -227,10 +271,11 @@ interface PanelProps {
   canEdit: boolean;
   // The inbox supplies a back action. Enquiry views use their own navigation and header.
   onBack?: () => void;
+  onMove?: (thread: ThreadSummary) => void;
   mobileAction?: React.ReactNode;
 }
 
-export function ConversationPanel({ id, canEdit, onBack, mobileAction }: PanelProps) {
+export function ConversationPanel({ id, canEdit, onBack, mobileAction, onMove }: PanelProps) {
   const path = onBack ? `/inbox/${id}` : `/leads/messages/${id}/conversation`;
   const queryClient = useQueryClient();
   const history = React.useRef<HTMLOListElement>(null);
@@ -272,8 +317,9 @@ export function ConversationPanel({ id, canEdit, onBack, mobileAction }: PanelPr
   }, [latest]);
 
   React.useEffect(() => {
-    if (!thread || !canEdit || query.isFetching) return;
+    if (!thread || !canEdit || query.isFetching || (onBack && thread.trashed_at)) return;
     const { is_read: read, last_incoming_id: last } = thread;
+    if (!last) return;
     function acknowledge() {
       if (document.hidden || acknowledged.current === last) return;
       acknowledged.current = last;
@@ -299,7 +345,7 @@ export function ConversationPanel({ id, canEdit, onBack, mobileAction }: PanelPr
     acknowledge();
     document.addEventListener("visibilitychange", acknowledge);
     return () => document.removeEventListener("visibilitychange", acknowledge);
-  }, [thread, canEdit, query.isFetching, queryClient, path]);
+  }, [thread, canEdit, query.isFetching, queryClient, path, onBack]);
 
   if (!thread || !query.data) {
     return (
@@ -331,7 +377,14 @@ export function ConversationPanel({ id, canEdit, onBack, mobileAction }: PanelPr
 
   return (
     <div className={cn(styles.conversation, "flex h-full min-h-0 min-w-0 flex-col bg-surface")}>
-      {onBack && <ThreadHeader thread={thread} onBack={onBack} mobileAction={mobileAction} />}
+      {onBack && (
+        <ThreadHeader
+          thread={thread}
+          onBack={onBack}
+          mobileAction={mobileAction}
+          onMove={canEdit ? onMove : undefined}
+        />
+      )}
       {query.isRefetchError && <Alert variant="error">Could not refresh this conversation.</Alert>}
       <ol
         ref={history}
@@ -343,7 +396,19 @@ export function ConversationPanel({ id, canEdit, onBack, mobileAction }: PanelPr
           <Bubble key={message.id} message={message} name={thread.full_name} />
         ))}
       </ol>
-      {canEdit && <ReplyBox key={path} path={path} email={thread.email} />}
+      {canEdit &&
+        (onBack && thread.trashed_at ? (
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-background px-5 py-4 text-small text-text-muted">
+            <span>Restore this conversation to reply.</span>
+            {onMove && (
+              <Button size="sm" variant="outline" onClick={() => onMove(thread)}>
+                <Undo2 className="size-4" /> Restore
+              </Button>
+            )}
+          </div>
+        ) : (
+          <ReplyBox key={path} path={path} email={thread.email} />
+        ))}
     </div>
   );
 }

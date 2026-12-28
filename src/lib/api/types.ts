@@ -2578,6 +2578,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/inbox/compose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compose Email
+         * @description Start a new conversation from an approved shared address.
+         */
+        post: operations["compose_email_api_v1_admin_inbox_compose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inbox/{thread_id}/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trash Conversation
+         * @description Move a conversation to Trash without deleting contact or email records.
+         */
+        post: operations["trash_conversation_api_v1_admin_inbox__thread_id__trash_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inbox/{thread_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Conversation
+         * @description Return a conversation to the inbox.
+         */
+        post: operations["restore_conversation_api_v1_admin_inbox__thread_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/inbox/{thread_id}": {
         parameters: {
             query?: never;
@@ -7687,6 +7747,28 @@ export interface components {
             latency_ms?: number | null;
         };
         /**
+         * ComposeIn
+         * @description One new conversation, with a single recipient and a server-controlled sender.
+         */
+        ComposeIn: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Body */
+            body: string;
+            /** @default teams@premiumchecks.co.uk */
+            sender: components["schemas"]["InboxSender"];
+            /**
+             * To
+             * Format: email
+             */
+            to: string;
+            /** Subject */
+            subject: string;
+        };
+        /**
          * CongestionChargeSettings
          * @description Charge added when the customer says the property is in the Congestion Zone.
          */
@@ -8476,6 +8558,12 @@ export interface components {
             /** Receiving Configured */
             receiving_configured: boolean;
         };
+        /**
+         * InboxSender
+         * @description Approved From addresses for staff correspondence.
+         * @enum {string}
+         */
+        InboxSender: "teams@premiumchecks.co.uk" | "reply@premiumchecks.co.uk";
         /**
          * IntegrationSettings
          * @description Analytics ids (public).
@@ -11055,7 +11143,7 @@ export interface components {
         };
         /**
          * ReplyIn
-         * @description The recipient and sender always come from the server.
+         * @description Shared message content. Replies cannot override their original destination.
          */
         ReplyIn: {
             /**
@@ -11658,16 +11746,15 @@ export interface components {
             preview: string;
             /** Is Read */
             is_read: boolean;
-            /**
-             * Last Incoming Id
-             * Format: uuid
-             */
-            last_incoming_id: string;
+            /** Last Incoming Id */
+            last_incoming_id: string | null;
             /**
              * Last Activity At
              * Format: date-time
              */
             last_activity_at: string;
+            /** Trashed At */
+            trashed_at: string | null;
         };
         /**
          * TimelineEntry
@@ -11759,6 +11846,17 @@ export interface components {
             vat_formatted: string;
             /** Total Formatted */
             total_formatted: string;
+        };
+        /**
+         * TrashIn
+         * @description Never hide a message received after the displayed conversation was loaded.
+         */
+        TrashIn: {
+            /**
+             * Last Activity At
+             * Format: date-time
+             */
+            last_activity_at: string;
         };
         /**
          * TwoFactorDisableRequest
@@ -20346,6 +20444,7 @@ export interface operations {
                 search?: string | null;
                 unread?: boolean;
                 source?: ("email" | "contact") | null;
+                trashed?: boolean;
                 /** @description 1 based page number. */
                 page?: number;
                 /** @description Items per page. */
@@ -20364,6 +20463,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_InboxPage_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compose_email_api_v1_admin_inbox_compose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComposeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ThreadSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trash_conversation_api_v1_admin_inbox__thread_id__trash_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrashIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ThreadSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_conversation_api_v1_admin_inbox__thread_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ThreadSummary_"];
                 };
             };
             /** @description Validation Error */
