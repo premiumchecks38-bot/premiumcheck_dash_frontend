@@ -7,7 +7,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowUpRight,
-  Check,
   Clock3,
   Paperclip,
   Send,
@@ -27,42 +26,24 @@ import { cn } from "@/lib/utils/cn";
 import { formatDate, formatTime } from "@/lib/utils/format";
 
 import styles from "./inbox.module.css";
+import { replyText } from "./reply-text";
 
 export const inboxKey = ["admin", "inbox"] as const;
 const leadsKey = ["admin", "leads"] as const;
 const sender = "reply@premiumchecks.co.uk";
 
-function MessageBody({ body }: { body: string }) {
-  // Keep quoted mail available without repeating the entire conversation in each bubble.
-  const quote = body.search(/\n(?:On [^\n]{1,500} wrote:|> ?|-----Original Message-----)/i);
-  return (
-    <div dir="auto" className="[overflow-wrap:anywhere] whitespace-pre-wrap">
-      {quote > 0 ? body.slice(0, quote).trimEnd() : body}
-      {quote > 0 && (
-        <details className="mt-2 text-caption text-text-muted">
-          <summary className="w-fit font-medium">Show quoted email</summary>
-          {body.slice(quote).trim()}
-        </details>
-      )}
-    </div>
-  );
-}
-
 function Bubble({ message, name }: { message: InboxMessage; name: string }) {
   const { status, created_at: date } = message;
   const outgoing = status !== null;
+  const body = outgoing || !message.mailbox ? message.body : replyText(message.body);
   return (
     <li
+      aria-label={outgoing ? (message.mailbox ?? "You") : name}
       className={cn(styles.message, "flex flex-col items-start gap-1.5", outgoing && "items-end")}
     >
-      <div className="flex max-w-full flex-wrap items-baseline gap-x-2 text-caption text-text-muted">
-        <span className="max-w-full truncate font-semibold text-text">
-          {outgoing ? (message.mailbox ?? "You") : name}
-        </span>
-        <time dateTime={date}>
-          {formatDate(date, "short")} · {formatTime(date)}
-        </time>
-      </div>
+      <time dateTime={date} className="text-caption text-text-muted">
+        {formatDate(date, "short")} · {formatTime(date)}
+      </time>
       <div
         className={cn(
           "max-w-[95%] rounded-xl px-4 py-3 text-small leading-relaxed sm:max-w-[min(85%,44rem)]",
@@ -71,13 +52,9 @@ function Bubble({ message, name }: { message: InboxMessage; name: string }) {
             : "rounded-bl-sm border border-border bg-white text-text",
         )}
       >
-        {outgoing ? (
-          <div dir="auto" className="[overflow-wrap:anywhere] whitespace-pre-wrap">
-            {message.body}
-          </div>
-        ) : (
-          <MessageBody body={message.body} />
-        )}
+        <div dir="auto" className="[overflow-wrap:anywhere] whitespace-pre-wrap">
+          {body || (message.attachment_names.length ? null : "No reply text")}
+        </div>
         {message.attachment_names.length > 0 && (
           <div className="mt-3 border-t border-border pt-2 text-caption text-text-muted">
             {message.attachment_names.map((file, index) => (
@@ -90,21 +67,19 @@ function Bubble({ message, name }: { message: InboxMessage; name: string }) {
           </div>
         )}
       </div>
-      {status && (
+      {status && status !== "sent" && (
         <span
           className={cn(
             "inline-flex items-center gap-1 text-caption text-text-muted",
             status === "failed" && "text-error-text",
           )}
         >
-          {status === "sent" ? (
-            <Check className="size-3.5" />
-          ) : status === "queued" ? (
+          {status === "queued" ? (
             <Clock3 className="size-3.5" />
           ) : (
             <AlertCircle className="size-3.5" />
           )}
-          {status === "sent" ? "Sent" : status === "queued" ? "Queued" : "Failed to send"}
+          {status === "queued" ? "Queued" : "Failed to send"}
         </span>
       )}
     </li>

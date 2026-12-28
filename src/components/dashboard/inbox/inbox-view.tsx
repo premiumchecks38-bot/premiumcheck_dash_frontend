@@ -31,6 +31,7 @@ import { formatDate, formatTime } from "@/lib/utils/format";
 import { ComposeDialog } from "./compose-email";
 import { ConversationPanel, inboxKey, TrashAction } from "./conversation-panel";
 import styles from "./inbox.module.css";
+import { replyText } from "./reply-text";
 import { UnreadDot } from "./unread-dot";
 
 const filters = [
@@ -94,7 +95,9 @@ function ThreadRow({
           )}
           <span className="truncate">{thread.subject}</span>
         </span>
-        <span className="block truncate text-small text-text-muted">{thread.preview}</span>
+        <span className="block truncate text-small text-text-muted">
+          {thread.preview.startsWith("You: ") ? thread.preview : replyText(thread.preview)}
+        </span>
       </span>
     </Button>
   );
