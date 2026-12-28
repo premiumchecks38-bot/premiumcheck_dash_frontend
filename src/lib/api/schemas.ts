@@ -109,6 +109,7 @@ export type InboxPage = Schemas["InboxPage"];
 export type Conversation = Schemas["Conversation"];
 export type InboxMessage = Schemas["MessageOut"];
 export type ThreadSummary = Schemas["ThreadSummary"];
+export type ComposeEmail = Schemas["ComposeIn"];
 export type BookingDraft = Schemas["BookingDraft"];
 export type LeadCounts = Schemas["LeadCounts"];
 export type SiteSettings = Schemas["SiteSettingsData"];
