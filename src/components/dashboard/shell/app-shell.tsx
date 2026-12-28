@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, ChevronRight, Menu as MenuIcon, Search } from "lucide-react";
+import { ChevronLeft, Menu as MenuIcon, Search } from "lucide-react";
 
 import { Brand } from "@/components/dashboard/brand";
 import { NotificationBell } from "@/components/dashboard/notifications/notification-bell";
@@ -127,10 +127,10 @@ export function AppShell({ user, groups, initialCollapsed, children }: AppShellP
     <SessionProvider user={user}>
       <TooltipProvider delayDuration={200}>
         <SkipLink targetId="main-content" />
-        <div className="flex min-h-screen bg-surface">
+        <div className="group/dashboard flex min-h-screen bg-surface has-[[data-workspace]]:h-dvh has-[[data-workspace]]:min-h-0">
           <aside
             className={cn(
-              "sticky top-0 z-[45] hidden h-screen shrink-0 flex-col border-r-thin border-border bg-background transition-[width] duration-200 ease-in-out lg:flex",
+              "sticky top-0 z-[45] hidden h-screen shrink-0 flex-col border-r-thin border-border bg-background transition-[width] duration-200 ease-in-out group-has-[[data-workspace]]/dashboard:h-full group-has-[[data-workspace=fullscreen]]/dashboard:hidden lg:flex",
               collapsed ? "w-sidebar-collapsed" : "w-sidebar",
             )}
             data-collapsed={collapsed}
@@ -186,7 +186,9 @@ export function AppShell({ user, groups, initialCollapsed, children }: AppShellP
               >
                 <Brand compact={collapsed} />
               </Link>
-              <button
+              <Button
+                variant="control"
+                size="none"
                 type="button"
                 onClick={toggle}
                 className="absolute -right-3 top-1/2 z-20 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-text-subtle shadow-sm transition-all duration-200 hover:bg-surface-alt hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -200,7 +202,7 @@ export function AppShell({ user, groups, initialCollapsed, children }: AppShellP
                   )}
                   aria-hidden="true"
                 />
-              </button>
+              </Button>
             </div>
             <div className={cn("flex-1 overflow-y-auto overflow-x-hidden transition-all duration-200", collapsed ? "px-2" : "px-3")}>
               <SidebarNav groups={groups} collapsed={collapsed} />
@@ -222,7 +224,7 @@ export function AppShell({ user, groups, initialCollapsed, children }: AppShellP
           </Sheet>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-header flex h-topbar items-center gap-3 border-b-thin border-border bg-background px-dash-gutter">
+            <header className="sticky top-0 z-header flex h-topbar shrink-0 items-center gap-3 border-b-thin border-border bg-background px-dash-gutter group-has-[[data-workspace=fullscreen]]/dashboard:hidden">
               <Button
                 variant="ghost"
                 size="none"
@@ -232,7 +234,9 @@ export function AppShell({ user, groups, initialCollapsed, children }: AppShellP
               >
                 <MenuIcon className="h-5 w-5" aria-hidden="true" />
               </Button>
-              <button
+              <Button
+                variant="control"
+                size="none"
                 type="button"
                 onClick={() => setCommandOpen(true)}
                 className="relative hidden max-w-md flex-1 items-center rounded-md border-thin border-border bg-surface px-3 py-2 text-left font-body text-small text-text-subtle transition-colors hover:border-border-strong md:flex"
@@ -242,7 +246,7 @@ export function AppShell({ user, groups, initialCollapsed, children }: AppShellP
                   <Search className="h-4 w-4 text-text-subtle" aria-hidden="true" />
                   <span>Search pages, bookings and settings...</span>
                 </div>
-              </button>
+              </Button>
               <div className="ml-auto flex items-center gap-1">
                 <NotificationBell />
                 <UserMenu />
@@ -251,9 +255,9 @@ export function AppShell({ user, groups, initialCollapsed, children }: AppShellP
             <main
               id="main-content"
               tabIndex={-1}
-              className="flex-1 px-dash-gutter py-6 focus:outline-none"
+              className="flex-1 px-dash-gutter py-6 focus:outline-none has-[[data-workspace]]:min-h-0 has-[[data-workspace]]:p-0"
             >
-              <div className="w-full">{children}</div>
+              <div className="w-full has-[[data-workspace]]:h-full">{children}</div>
             </main>
           </div>
           <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />

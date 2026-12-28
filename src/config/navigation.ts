@@ -89,6 +89,12 @@ export const NAVIGATION: NavGroup[] = [
         icon: "leads",
         requires: { page: "leads" },
       },
+      {
+        title: "Email",
+        href: "/email",
+        icon: "email",
+        requires: { roles: OWNER_AND_ADMIN },
+      },
     ],
   },
   {
@@ -123,7 +129,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         title: "Engineers",
-        href: "/engineers" as Route,
+        href: "/engineers",
         icon: "engineers",
         requires: { page: "availability" },
       },

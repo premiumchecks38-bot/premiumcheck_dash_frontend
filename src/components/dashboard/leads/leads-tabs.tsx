@@ -35,9 +35,7 @@ export function LeadsTabs() {
         <FileText className="h-4 w-4" />
         <span>Quote requests</span>
         {typeof counts?.new_quotes === "number" && counts.new_quotes > 0 && (
-          <span className="rounded-full bg-status-info-bg text-status-info-text px-2 py-0.5 text-caption font-semibold">
-            {counts.new_quotes} new
-          </span>
+          <span className="text-caption">({counts.new_quotes} new)</span>
         )}
       </Link>
 
@@ -53,9 +51,7 @@ export function LeadsTabs() {
         <Inbox className="h-4 w-4" />
         <span>Contact enquiries</span>
         {typeof counts?.unread_messages === "number" && counts.unread_messages > 0 && (
-          <span className="rounded-full bg-status-pending-bg text-status-pending-text px-2 py-0.5 text-caption font-semibold">
-            {counts.unread_messages} unread
-          </span>
+          <span className="text-caption">({counts.unread_messages} unread)</span>
         )}
       </Link>
     </div>

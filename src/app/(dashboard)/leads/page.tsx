@@ -2,11 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
-  Clock,
+  ArrowUpRight,
   Download,
   Mail,
   MailOpen,
@@ -14,7 +13,6 @@ import {
   Phone,
   Search,
   Trash2,
-  User,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,7 +20,8 @@ import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { LeadsTabs } from "@/components/dashboard/leads/leads-tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { usePermission } from "@/components/dashboard/session-context";
-import { StatusBadge } from "@/components/dashboard/status-badge";
+import { ConversationPanel, inboxKey } from "@/components/dashboard/inbox/conversation-panel";
+import { UnreadDot } from "@/components/dashboard/inbox/unread-dot";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,7 +42,6 @@ import { formatDate, formatTime } from "@/lib/utils/format";
 type FilterTab = "all" | "unread" | "read";
 
 export default function LeadsMessagesPage() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { canEdit } = usePermission("leads");
 
@@ -57,7 +55,7 @@ export default function LeadsMessagesPage() {
     queryFn: () =>
       adminPage<ContactMessage[]>("/leads/messages", {
         query: {
-          search: search.trim() || undefined,
+          search: search.trim(),
           is_read: filterTab === "unread" ? false : filterTab === "read" ? true : undefined,
           page_size: 100,
         },
@@ -65,9 +63,7 @@ export default function LeadsMessagesPage() {
   });
 
   const messages = messagesQuery.data?.data ?? [];
-  const unreadCount = React.useMemo(() => {
-    return messages.filter((m) => !m.is_read).length;
-  }, [messages]);
+  const unreadCount = messages.filter((message) => !message.is_read).length;
 
   async function handleToggleRead(msg: ContactMessage) {
     try {
@@ -75,7 +71,8 @@ export default function LeadsMessagesPage() {
         ? `/leads/messages/${msg.id}/unread`
         : `/leads/messages/${msg.id}/read`;
       const updated = await admin<ContactMessage>(endpoint, { method: "POST" });
-      queryClient.invalidateQueries({ queryKey: ["admin", "leads"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "leads"] });
+      void queryClient.invalidateQueries({ queryKey: inboxKey });
       if (selectedMessage?.id === msg.id) {
         setSelectedMessage(updated);
       }
@@ -89,7 +86,8 @@ export default function LeadsMessagesPage() {
     try {
       await admin(`/leads/messages/${id}`, { method: "DELETE" });
       toast.success("Message deleted");
-      queryClient.invalidateQueries({ queryKey: ["admin", "leads"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "leads"] });
+      void queryClient.invalidateQueries({ queryKey: inboxKey });
       if (selectedMessage?.id === id) {
         setSelectedMessage(null);
       }
@@ -119,52 +117,36 @@ export default function LeadsMessagesPage() {
         {/* Search and Filters */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-dashboard-muted" />
+            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text-muted" />
             <Input
-              placeholder="Search sender, email, subject or message..."
+              aria-label="Search enquiries"
+              placeholder="Search sender, email or subject"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 text-sm"
+              className="pl-9 text-small"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setFilterTab("all")}
-              className={cn(
-                "rounded-full px-3 py-1 font-medium transition-colors",
-                filterTab === "all"
-                  ? "bg-dashboard-primary text-dashboard-primary-foreground"
-                  : "bg-dashboard-surface text-dashboard-muted hover:text-dashboard-text",
-              )}
-            >
-              All queries
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterTab("unread")}
-              className={cn(
-                "rounded-full px-3 py-1 font-medium transition-colors",
-                filterTab === "unread"
-                  ? "bg-dashboard-primary text-dashboard-primary-foreground"
-                  : "bg-dashboard-surface text-dashboard-muted hover:text-dashboard-text",
-              )}
-            >
-              Unread {unreadCount > 0 && `(${unreadCount})`}
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterTab("read")}
-              className={cn(
-                "rounded-full px-3 py-1 font-medium transition-colors",
-                filterTab === "read"
-                  ? "bg-dashboard-primary text-dashboard-primary-foreground"
-                  : "bg-dashboard-surface text-dashboard-muted hover:text-dashboard-text",
-              )}
-            >
-              Read
-            </button>
+          <div className="flex flex-wrap items-center gap-4 text-small">
+            {(["all", "unread", "read"] as const).map((tab) => (
+              <Button
+                key={tab}
+                variant="control"
+                size="none"
+                type="button"
+                aria-pressed={filterTab === tab}
+                onClick={() => setFilterTab(tab)}
+                className={cn(
+                  "min-h-touch border-b-2 px-1 font-medium transition-colors",
+                  filterTab === tab
+                    ? "border-accent text-accent-subtle-foreground"
+                    : "border-transparent text-text-muted hover:text-text",
+                )}
+              >
+                {tab === "all" ? "All queries" : tab === "read" ? "Read" : "Unread"}
+                {tab === "unread" && unreadCount > 0 && ` (${unreadCount})`}
+              </Button>
+            ))}
           </div>
         </div>
 
@@ -181,84 +163,70 @@ export default function LeadsMessagesPage() {
             <span>{errorMessage(messagesQuery.error)}</span>
           </Alert>
         ) : messages.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-dashboard-border p-12 text-center">
-            <MessageSquare className="mx-auto h-8 w-8 text-dashboard-muted mb-2" />
-            <p className="text-sm font-medium text-dashboard-text">No contact form messages found</p>
-            <p className="text-xs text-dashboard-muted mt-1">
+          <div className="rounded-xl border border-dashed border-border p-12 text-center">
+            <MessageSquare className="mx-auto mb-2 h-8 w-8 text-text-muted" />
+            <p className="text-small font-medium text-text">No contact form messages found</p>
+            <p className="mt-1 text-caption text-text-muted">
               New website enquiries submitted through the contact form will appear here.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-dashboard-border rounded-xl border border-dashboard-border bg-dashboard-card overflow-hidden">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-white">
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={cn(
-                  "flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between transition-colors hover:bg-dashboard-surface/40",
-                  !m.is_read && "bg-dashboard-primary/5",
-                )}
+                className="flex flex-col gap-3 p-4 transition-colors hover:bg-surface motion-reduce:transition-none sm:flex-row sm:items-center sm:justify-between"
               >
-                <div
-                  className="flex-1 cursor-pointer space-y-1 min-w-0"
+                <Button
+                  variant="control"
+                  size="none"
+                  type="button"
+                  className="min-w-0 flex-1 cursor-pointer space-y-1 text-left [overflow-wrap:anywhere]"
                   onClick={() => setSelectedMessage(m)}
                 >
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-dashboard-text text-sm">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex min-w-0 items-center gap-2 text-small font-semibold text-text">
                       {m.full_name}
+                      <UnreadDot unread={!m.is_read} />
                     </span>
-                    <span className="text-xs text-dashboard-muted font-mono">{m.email}</span>
+                    <span className="font-mono text-caption text-text-muted">{m.email}</span>
                     {m.phone && (
-                      <span className="text-xs text-dashboard-muted flex items-center gap-1">
+                      <span className="flex items-center gap-1 text-caption text-text-muted">
                         <Phone className="h-3 w-3" /> {m.phone}
                       </span>
                     )}
-                    <span
-                      className={cn(
-                        "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
-                        m.is_read
-                          ? "bg-dashboard-surface text-dashboard-muted"
-                          : "bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold",
-                      )}
-                    >
-                      {m.is_read ? "Read" : "Unread"}
-                    </span>
-                  </div>
-
-                  <p className="text-xs font-medium text-dashboard-text truncate">
-                    {m.subject || "General Enquiry"}
-                  </p>
-
-                  <p className="line-clamp-2 text-xs text-dashboard-muted leading-relaxed">
+                  </span>
+                  <span className="block truncate text-caption font-medium text-text">
+                    {m.subject ?? "General Enquiry"}
+                  </span>
+                  <span className="line-clamp-2 text-caption leading-relaxed text-text-muted">
                     {m.message}
-                  </p>
-                </div>
+                  </span>
+                </Button>
 
-                <div className="flex items-center justify-between sm:justify-end gap-3 text-xs shrink-0">
-                  <div className="text-right text-dashboard-muted font-mono text-[11px]">
+                <div className="flex shrink-0 items-center justify-between gap-3 text-caption sm:justify-end">
+                  <div className="text-right font-mono text-[11px] text-text-muted">
                     <div>{formatDate(m.created_at, "short")}</div>
                     <div className="opacity-80">{formatTime(m.created_at)}</div>
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleToggleRead(m)}
-                      title={m.is_read ? "Mark unread" : "Mark read"}
-                    >
-                      {m.is_read ? (
-                        <Mail className="h-4 w-4" />
-                      ) : (
-                        <MailOpen className="h-4 w-4 text-blue-500" />
-                      )}
-                    </Button>
+                    {canEdit && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void handleToggleRead(m)}
+                        title={m.is_read ? "Mark unread" : "Mark read"}
+                      >
+                        {m.is_read ? (
+                          <Mail className="h-4 w-4" />
+                        ) : (
+                          <MailOpen className="h-4 w-4" />
+                        )}
+                      </Button>
+                    )}
 
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      asChild
-                      title="View full query"
-                    >
+                    <Button variant="ghost" size="sm" asChild title="View full query">
                       <Link href={`/leads/messages/${m.id}`}>
                         <Search className="h-4 w-4" />
                       </Link>
@@ -268,7 +236,7 @@ export default function LeadsMessagesPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                        className="text-error-text hover:bg-error-bg"
                         onClick={() => setDeleteMessageId(m.id)}
                         title="Delete query"
                       >
@@ -290,7 +258,7 @@ export default function LeadsMessagesPage() {
           canEdit={canEdit}
           open={Boolean(selectedMessage)}
           onClose={() => setSelectedMessage(null)}
-          onToggleRead={() => handleToggleRead(selectedMessage)}
+          onToggleRead={(message) => void handleToggleRead(message)}
           onDelete={() => setDeleteMessageId(selectedMessage.id)}
         />
       )}
@@ -300,7 +268,7 @@ export default function LeadsMessagesPage() {
         open={Boolean(deleteMessageId)}
         onOpenChange={(open) => !open && setDeleteMessageId(null)}
         title="Delete message"
-        description="Are you sure you want to delete this contact query? This cannot be undone."
+        description="Delete this enquiry and its conversation history? This cannot be undone."
         confirmLabel="Delete message"
         destructive
         onConfirm={async () => {
@@ -312,7 +280,7 @@ export default function LeadsMessagesPage() {
 }
 
 function MessageDetailSheet({
-  message,
+  message: initial,
   canEdit,
   open,
   onClose,
@@ -323,70 +291,62 @@ function MessageDetailSheet({
   canEdit: boolean;
   open: boolean;
   onClose: () => void;
-  onToggleRead: () => void;
+  onToggleRead: (message: ContactMessage) => void;
   onDelete: () => void;
 }) {
+  const { data: message } = useQuery({
+    queryKey: ["admin", "leads", "messages", initial.id],
+    queryFn: () => admin<ContactMessage>(`/leads/messages/${initial.id}`),
+    initialData: initial,
+  });
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>Contact form query</SheetTitle>
-          <SheetDescription className="font-mono text-xs">
-            Received on {formatDate(message.created_at, "short")} at {formatTime(message.created_at)}
-          </SheetDescription>
-        </SheetHeader>
-
-        <div className="mt-6 space-y-6 text-xs">
-          <div className="rounded-lg border border-dashboard-border bg-dashboard-card p-4 space-y-2">
-            <div>
-              <span className="text-dashboard-muted">From:</span>{" "}
-              <strong className="text-dashboard-text font-semibold">{message.full_name}</strong>
-            </div>
-            <div>
-              <span className="text-dashboard-muted">Email:</span>{" "}
-              <a href={`mailto:${message.email}`} className="text-dashboard-primary hover:underline font-mono">
-                {message.email}
-              </a>
-            </div>
+      <SheetContent className="flex w-full max-w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-xl">
+        <SheetHeader className="shrink-0 border-b border-border p-5 pr-16">
+          <SheetTitle className="[overflow-wrap:anywhere]">
+            {message.subject ?? "Contact form enquiry"}
+          </SheetTitle>
+          <SheetDescription className="text-small [overflow-wrap:anywhere]">
+            {message.full_name} · {message.email}
             {message.phone && (
-              <div>
-                <span className="text-dashboard-muted">Phone:</span>{" "}
-                <a href={`tel:${message.phone}`} className="hover:underline font-mono">
+              <>
+                {" "}
+                ·{" "}
+                <a href={`tel:${message.phone}`} className="underline">
                   {message.phone}
                 </a>
-              </div>
+              </>
+            )}
+          </SheetDescription>
+          <div className="flex flex-wrap items-center gap-2">
+            <time className="mr-auto text-caption text-text-muted" dateTime={message.created_at}>
+              {formatDate(message.created_at, "short")} · {formatTime(message.created_at)}
+            </time>
+            <Button variant="ghost" size="xs" asChild>
+              <Link href={`/leads/messages/${message.id}`}>
+                Full view <ArrowUpRight className="size-4" />
+              </Link>
+            </Button>
+            {canEdit && (
+              <>
+                <Button variant="outline" size="xs" onClick={() => onToggleRead(message)}>
+                  {message.is_read ? "Mark unread" : "Mark read"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="text-error-text"
+                  aria-label="Delete enquiry"
+                  onClick={onDelete}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </>
             )}
           </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-dashboard-text text-sm">
-              {message.subject || "General Enquiry"}
-            </h4>
-            <div className="rounded-md border border-dashboard-border bg-dashboard-surface/50 p-4 leading-relaxed whitespace-pre-wrap text-dashboard-text font-body">
-              {message.message}
-            </div>
-          </div>
-
-          <div className="border-t border-dashboard-border pt-4 flex items-center justify-between gap-2">
-            <Button asChild size="sm">
-              <a
-                href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${message.subject || "Your enquiry with Premium Property Checks"}`)}`}
-              >
-                <Mail className="mr-1.5 h-3.5 w-3.5" /> Reply by email
-              </a>
-            </Button>
-
-            <div className="flex items-center gap-1.5">
-              <Button variant="outline" size="sm" onClick={onToggleRead}>
-                {message.is_read ? "Mark unread" : "Mark read"}
-              </Button>
-              {canEdit && (
-                <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-600 hover:bg-red-500/10" onClick={onDelete}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          </div>
+        </SheetHeader>
+        <div className="min-h-96 flex-1">
+          <ConversationPanel key={message.id} id={message.id} canEdit={canEdit} />
         </div>
       </SheetContent>
     </Sheet>

@@ -1,0 +1,73 @@
+.composer {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Keep the latest message and reply controls together on short, wide screens. */
+@media (max-height: 32rem) {
+  .workspace .list > :first-child,
+  .workspace .conversation > :first-child {
+    min-height: 0;
+    padding-block: 0.375rem;
+  }
+
+  .composer {
+    padding-top: 0.5rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .composer textarea {
+    min-height: 2.5rem;
+    height: 2.5rem;
+    padding-block: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace {
+    animation: enter var(--pc-duration-normal) var(--pc-ease-standard);
+  }
+
+  .workspace[data-workspace="fullscreen"] {
+    animation-name: expand;
+  }
+
+  .conversation {
+    animation: enter var(--pc-duration-normal) var(--pc-ease-standard);
+  }
+
+  .message:last-child {
+    animation: arrive var(--pc-duration-normal) var(--pc-ease-standard);
+  }
+}
+
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .list {
+    --offset: -0.75rem;
+    animation: enter var(--pc-duration-normal) var(--pc-ease-standard);
+  }
+
+  .conversation {
+    --offset: 0.75rem;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0.55;
+    transform: translateX(var(--offset, 0));
+  }
+}
+
+@keyframes expand {
+  from {
+    opacity: 0.7;
+    transform: scale(0.995);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0.3;
+    transform: translateY(0.375rem);
+  }
+}
